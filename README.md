@@ -38,11 +38,11 @@ Die `id` eines Codes bestimmt den Speicher – bleibt sie gleich, bleibt der Sta
 ## Szenen & Bilder
 
 Pro Tag kann `scene` eine Liste von Bildern enthalten. Beim Öffnen fliegen sie nacheinander aus dem Türchen:
-das **erste** Bild ist der Hintergrund (z. B. ein Weihnachtsbaum), alle **weiteren** landen davor.
+das **erste** Bild ist der Hintergrund (z. B. ein Hintergrundbild), alle **weiteren** landen davor.
 Danach erscheint der Text, die Szene steht oben darüber.
 
 ```json
-"1": { "title": "…", "scene": ["szenen/weihnachtsbaum.svg", "szenen/massageliege.svg"], "text": "…" }
+"1": { "title": "…", "scene": ["szenen/hintergrund.svg", "szenen/geschenk.svg"], "text": "…" }
 ```
 
 Alle Pfade auf `szenen/…` oder `bilder/…` (auch bei `image`) werden vom Skript eingebettet und mitverschlüsselt.
