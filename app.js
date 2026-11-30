@@ -198,9 +198,21 @@
       btn.classList.add("shake");
       const n = now();
       const diff = Math.ceil((unlockDate(day) - n) / 86400000);
-      showToast(diff <= 1
+      // Wer mehrmals hintereinander an verschlossenen Türchen rüttelt, bekommt Sprüche
+      wrongClicks = Date.now() - lastWrong < 12000 ? wrongClicks + 1 : 1;
+      lastWrong = Date.now();
+      const falsch = CONFIG.wichtel?.falsch || [];
+      let msg = diff <= 1
         ? `Nur noch ein bisschen Geduld, mein Herz – morgen ist es so weit ♥`
-        : `Geduld, mein Herz … dieses Türchen öffnet sich erst am ${day}. Dezember ♥`);
+        : `Geduld, mein Herz … dieses Türchen öffnet sich erst am ${day}. Dezember ♥`;
+      if (wrongClicks === 4 && wichtel) {
+        wichtel.guard(btn);
+        msg = "Halt, stopp! Ab jetzt bewacht der Wichtel dieses Türchen höchstpersönlich.";
+      } else if (wrongClicks > 1 && falsch.length) {
+        msg = falsch[Math.floor(Math.random() * falsch.length)]
+          .replaceAll("{tage}", diff).replaceAll("{tag}", day);
+      }
+      showToast(msg);
       return;
     }
 
@@ -233,6 +245,7 @@
     }
   }
   let busy = false;
+  let wrongClicks = 0, lastWrong = 0; // Klicks auf verschlossene Türchen
 
   // --- Szene: Bilder fliegen nacheinander aus dem Türchen ---------------
   // Das erste Bild ist der Hintergrund (z. B. der Baum), alle weiteren stehen davor.
@@ -332,7 +345,9 @@
 
     const RATIO = {
       halten: 160 / 204, sitzen: 150 / 200, schlafen: 220 / 130, haengen: 150 / 210,
-      tragen: 150 / 210, werfen: 160 / 210, mistel: 150 / 210, lupe: 150 / 210
+      tragen: 150 / 210, werfen: 160 / 210, mistel: 150 / 210, lupe: 150 / 210,
+      kusshand: 160 / 210, klopfen: 150 / 210, tanzen: 160 / 210, streuen: 160 / 210,
+      schlitten: 200 / 160
     };
     const sized = (d, pose, k) => { const h = d.h * k; return { h, w: h * RATIO[pose] }; };
     // Position relativ zum Türchen d = { x, y, w, h }
@@ -351,7 +366,15 @@
       werfen:   (d) => { const { w, h } = sized(d, "werfen", 0.95); return { w, left: d.x + d.w / 2 - w / 2, top: d.y - h * 0.9 }; },
       mistel:   (d) => { const { w, h } = sized(d, "mistel", 0.95); return { w, left: d.x + d.w / 2 - w / 2, top: d.y - h * 0.9 }; },
       // steht rechts neben dem Türchen und untersucht es mit der Lupe
-      lupe:     (d) => { const { w, h } = sized(d, "lupe", 1.0); return { w, left: d.x + d.w - w * 0.3, top: d.y + d.h - h * 0.97 }; }
+      lupe:     (d) => { const { w, h } = sized(d, "lupe", 1.0); return { w, left: d.x + d.w - w * 0.3, top: d.y + d.h - h * 0.97 }; },
+      // stehen oben auf dem Türchen
+      kusshand: (d) => { const { w, h } = sized(d, "kusshand", 0.95); return { w, left: d.x + d.w / 2 - w / 2, top: d.y - h * 0.9 }; },
+      tanzen:   (d) => { const { w, h } = sized(d, "tanzen", 0.95); return { w, left: d.x + d.w / 2 - w / 2, top: d.y - h * 0.9 }; },
+      streuen:  (d) => { const { w, h } = sized(d, "streuen", 0.95); return { w, left: d.x + d.w / 2 - w / 2, top: d.y - h * 0.9 }; },
+      // steht rechts neben dem Türchen und klopft an
+      klopfen:  (d) => { const { w, h } = sized(d, "klopfen", 1.0); return { w, left: d.x + d.w - w * 0.08, top: d.y + d.h - h * 0.97 }; },
+      // rodelt auf Höhe der Unterkante quer über den Kalender
+      schlitten:(d) => { const w = Math.min(d.w, d.h) * 1.5, h = w / RATIO.schlitten; return { w, left: d.x + d.w / 2 - w / 2, top: d.y + d.h - h * 0.96 }; }
     };
 
     const LINES = W.sprueche?.length ? W.sprueche : ["Hihi!"];
@@ -361,7 +384,13 @@
       lupe:     ["Ich prüf nur, ob morgen auch was Schönes drin ist … streng geheim!", "Hmm … sehr verdächtig, dieses Türchen."],
       werfen:   ["Schneeballschlacht! Du hast angefangen!", "Ich ziel nur ganz vorsichtig …"],
       haengen:  ["Hilfe, ich häng fest! Ein Kuss würde mich retten …", "Nur ein bisschen Frühsport!"],
-      sitzen:   ["Willst du auch mal schlecken?", "Bester Aussichtsplatz im ganzen Kalender!"]
+      sitzen:   ["Willst du auch mal schlecken?", "Bester Aussichtsplatz im ganzen Kalender!"],
+      kusshand: ["Der war für dich! Fang ihn auf!", "Muah! Und noch einer hinterher!"],
+      klopfen:  ["Klopf, klopf! … Mist, niemand zu Hause.", "Ich wollt nur mal hören, ob da schon was drin ist."],
+      tanzen:   ["Tanzt du mit mir?", "Das ist mein Weihnachts-Hüftschwung!"],
+      streuen:  ["Schneeflocken gratis – nur heute!", "Frau Holle hat mir das beigebracht."],
+      schlitten:["Juhuuu! Aus dem Weg!", "Bremsen? Was ist das?"],
+      abseilen: ["Mission: Plätzchen klauen!", "Ich häng hier nur ein bisschen ab."]
     };
     const HOLD_LINES = [
       "Huch? Da hält jemand von außen dagegen … versuch's nochmal!",
@@ -411,7 +440,7 @@
 
     function show(pose, door) {
       el.getAnimations().forEach((a) => a.cancel());
-      el.classList.remove("walking", "struggle", "jump");
+      el.classList.remove("walking", "struggle", "jump", "rope", "sliding");
       img.src = W[pose];
       el.dataset.pose = pose;
       plate.hidden = true;
@@ -442,7 +471,8 @@
       // nicht stören, solange ein Türchen aufgeht oder der Text offen ist
       if (busy || document.querySelector("dialog[open]")) return schedule(4000);
       const my = ++run;
-      const acts = ["sitzen", "schlafen", "haengen", "mistel", "lupe", "werfen", "klauen"];
+      const acts = ["sitzen", "schlafen", "haengen", "mistel", "lupe", "werfen", "klauen",
+                    "kusshand", "klopfen", "tanzen", "streuen", "schlitten", "abseilen"];
       if (todayDoor()) acts.push("halten");
       let act;
       do { act = rand(acts); } while (act === lastAct);
@@ -456,6 +486,79 @@
       haengen:  () => stay("haengen"),
       mistel:   () => stay("mistel"),
       lupe:     () => stay("lupe", lockedDoor()),
+      kusshand: () => stay("kusshand"),
+      tanzen:   () => stay("tanzen"),
+
+      // klopft an ein noch verschlossenes Türchen, das dabei wackelt
+      async klopfen(my) {
+        const d = lockedDoor();
+        state = { act: "klopfen", door: d };
+        show("klopfen", d);
+        for (let i = 0; i < 4; i++) {
+          await sleep(900);
+          if (my !== run) return;
+          d.classList.remove("shake");
+          void d.offsetWidth;
+          d.classList.add("shake");
+        }
+        schedule(9000 + Math.random() * 6000);
+      },
+
+      // wirft Schnee in die Luft – über dem Kalender rieseln Flocken
+      async streuen(my) {
+        const d = pickDoor();
+        state = { act: "streuen", door: d };
+        show("streuen", d);
+        await sleep(900);
+        if (my !== run) return;
+        wiggle("jump");
+        snowfall();
+        schedule(12000 + Math.random() * 6000);
+      },
+
+      // rodelt auf dem Himbeer-Riegel quer durch eine Reihe
+      async schlitten(my) {
+        const row = doors().sort(() => Math.random() - .5)[0];
+        const same = doors().filter((b) => Math.abs(b.offsetTop - row.offsetTop) < 4).sort((a, b) => a.offsetLeft - b.offsetLeft);
+        const first = same[0], last = same[same.length - 1];
+        state = { act: "schlitten", door: first };
+        show("schlitten", first);
+        el.style.left = `${-el.offsetWidth * 0.6}px`;
+        await sleep(700);
+        if (my !== run) return;
+        el.classList.add("sliding");
+        place("schlitten", last);
+        el.style.left = `${calendar.offsetWidth - el.offsetWidth * 0.4}px`;
+        state.door = last;
+        await sleep(2700);
+        if (my !== run) return;
+        el.classList.remove("sliding");
+        el.hidden = true;
+        state = { act: "weg", door: null };
+        schedule(2500);
+      },
+
+      // seilt sich von oben an einem Seil zu einem Türchen ab und klettert wieder hoch
+      async abseilen(my) {
+        const d = pickDoor();
+        state = { act: "abseilen", door: d };
+        show("haengen", d);
+        el.dataset.pose = "haengen";
+        el.classList.add("rope");
+        el.getAnimations().forEach((a) => a.cancel());
+        const fall = el.animate([{ transform: "translateY(-120vh)" }, { transform: "translateY(10px)", offset: .85 }, { transform: "none" }],
+          { duration: 1600, easing: "cubic-bezier(.3,.7,.4,1)" });
+        await fall.finished.catch(() => {});
+        if (my !== run) return;
+        await sleep(6000);
+        if (my !== run) return;
+        await el.animate([{ transform: "none" }, { transform: "translateY(-120vh)" }], { duration: 1400, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
+        if (my !== run) return;
+        el.classList.remove("rope");
+        el.hidden = true;
+        state = { act: "weg", door: null };
+        schedule(1500);
+      },
 
       halten() {
         const t = todayDoor();
@@ -522,6 +625,25 @@
       if (reveal) showToast(rand(SWAP_LINES));
     }
 
+    // Schneeflocken rieseln über den Kalender
+    function snowfall() {
+      const h = calendar.offsetHeight, w = calendar.offsetWidth;
+      for (let i = 0; i < 46; i++) {
+        const f = document.createElement("span");
+        f.className = "flocke";
+        f.textContent = Math.random() < .25 ? "♥" : "❄";
+        f.style.left = `${Math.random() * w}px`;
+        f.style.fontSize = `${10 + Math.random() * 14}px`;
+        f.style.setProperty("--dx", `${(Math.random() - .5) * 80}px`);
+        f.style.setProperty("--fall", `${h * (.7 + Math.random() * .3)}px`);
+        f.style.animationDuration = `${2.6 + Math.random() * 2}s`;
+        f.style.animationDelay = `${Math.random() * 1.2}s`;
+        if (f.textContent === "♥") f.style.color = "#f2a0b4";
+        calendar.appendChild(f);
+        setTimeout(() => f.remove(), 5200);
+      }
+    }
+
     function throwSnowball() {
       const r = el.getBoundingClientRect();
       const sx = r.left + r.width * 0.8, sy = r.top + r.height * 0.27;
@@ -581,6 +703,13 @@
     schedule(1300); // erst wenn die Türchen eingeblendet sind
 
     return {
+      // zu oft an einem gesperrten Türchen gerüttelt: der Wichtel bewacht es
+      guard(btn) {
+        ++run;
+        state = { act: "halten", door: btn, tries: 0, guard: true };
+        show("halten", btn);
+        schedule(7000);
+      },
       // Test-Leiste: bestimmten Streich sofort starten
       play(act) {
         if (act === "halten" && !todayDoor()) return showToast("Halten geht nur, wenn das heutige Türchen noch zu ist.");
@@ -616,7 +745,7 @@
       // nach Öffnen/Schließen/Datumswechsel: passt der aktuelle Streich noch?
       update() {
         if (!state) return;
-        if (state.act === "halten" && state.door !== todayDoor()) schedule(600);
+        if (state.act === "halten" && !state.guard && state.door !== todayDoor()) schedule(600);
         else if (state.act !== "klauen" && state.door?.classList.contains("is-open")) schedule(400);
       }
     };

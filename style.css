@@ -416,3 +416,22 @@ main { position: relative; z-index: 1; padding: 1rem; }
 .testbar-label { cursor: pointer; }
 .testbar.is-min > :not(.testbar-label) { display: none; }
 .testbar.is-min .testbar-label::after { content: " ▸"; }
+
+/* --- Neue Wichtel-Streiche ------------------------------------------- */
+.wichtel.sliding { transition: left 2.6s cubic-bezier(.45, 0, .55, 1); }
+.wichtel.sliding img { animation: wBob .22s ease-in-out infinite alternate; }
+.wichtel.rope::before { /* Kletterseil nach oben */
+  content: ""; position: absolute; left: 50%; bottom: 93%; width: 3px; height: 130vh;
+  transform: translateX(-50%); border-radius: 2px;
+  background: repeating-linear-gradient(#e6d6b8 0 6px, #c9b48a 6px 10px);
+}
+.flocke {
+  position: absolute; top: -14px; z-index: 7; pointer-events: none; color: #fff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, .8);
+  animation: flocke linear forwards;
+}
+@keyframes flocke {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--fall)) rotate(300deg); opacity: 0; }
+}
