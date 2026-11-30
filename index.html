@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unser Adventskalender ♥</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❤️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Parisienne&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <section class="gate" id="gate">
+    <form class="gate-card" id="gate-form" autocomplete="off">
+      <p class="hero-kicker">✦ Advent ✦</p>
+      <h1 class="gate-title">Nur für dich</h1>
+      <p class="gate-text">Bitte gib deinen Zugangscode ein</p>
+      <input class="gate-input" id="gate-input" type="password" inputmode="text"
+             aria-label="Zugangscode" placeholder="♥ ♥ ♥" required>
+      <button class="gate-button" id="gate-button" type="submit">Öffnen</button>
+      <p class="gate-error" id="gate-error" role="alert"></p>
+    </form>
+  </section>
+
+  <div class="app" id="app" hidden>
+  <header class="hero">
+    <p class="hero-kicker">✦ Advent <span id="year"></span> ✦</p>
+    <h1 class="hero-title" id="title"></h1>
+    <p class="hero-sub" id="subtitle"></p>
+    <p class="hero-status" id="status"></p>
+  </header>
+
+  <main>
+    <div class="calendar" id="calendar" role="list"></div>
+  </main>
+
+  <footer class="footer">
+    Mit ganz viel Liebe gemacht ♥
+    <button class="logout" id="logout" type="button">Abmelden</button>
+  </footer>
+
+  <aside class="testbar" id="testbar" hidden>
+    <span class="testbar-label">Testmodus</span>
+    <label>Datum <input type="date" id="test-date"></label>
+    <button type="button" id="test-today">Echtes Datum</button>
+    <button type="button" id="test-reset">Alle zuklappen</button>
+    <select id="test-wichtel" aria-label="Wichtel-Streich starten">
+      <option value="">Wichtel-Streich …</option>
+      <option value="halten">Tür zuhalten</option>
+      <option value="klauen">Zahlen vertauschen</option>
+      <option value="werfen">Schneeball</option>
+      <option value="mistel">Mistelzweig</option>
+      <option value="lupe">Lupe</option>
+      <option value="sitzen">Sitzen</option>
+      <option value="schlafen">Schlafen</option>
+      <option value="haengen">Hängen</option>
+    </select>
+  </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="modal" id="modal">
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close" aria-label="Schließen">×</button>
+      <div class="modal-scene" id="modal-scene" hidden></div>
+      <p class="modal-day" id="modal-day"></p>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <div class="modal-body" id="modal-body"></div>
+      <p class="modal-sign">♥</p>
+    </div>
+  </dialog>
+
+  <script src="content.enc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

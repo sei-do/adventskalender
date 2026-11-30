@@ -1,0 +1,14 @@
+.claude/
+.DS_Store
+Thumbs.db
+
+# Geheim: Klartext-Inhalte und Zugangscode bleiben nur auf diesem PC
+inhalt.json
+zugangscodes.json
+
+# Bilder werden verschluesselt in content.enc.js eingebettet
+szenen/
+bilder/
+
+# Notizen zu den Geschenken (geheim)
+notizen-tuerchen.md

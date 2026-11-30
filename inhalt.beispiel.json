@@ -1,0 +1,15 @@
+{
+  "year": 2026,
+  "title": "Unser Adventskalender",
+  "subtitle": "24 kleine Momente, nur für dich",
+
+  "days": {
+    "1": { "title": "Der Anfang", "text": "Weißt du noch …<br>Hier steht dein Text." },
+    "2": { "title": "Ein Bild", "text": "Bilder gehen auch.", "image": "data:image/jpeg;base64,..." }
+  },
+
+  "placeholder": {
+    "title": "Eine kleine Überraschung",
+    "text": "Hier wartet bald etwas ganz Besonderes auf dich …"
+  }
+}

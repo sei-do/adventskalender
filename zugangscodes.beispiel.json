@@ -1,0 +1,4 @@
+[
+  { "id": "frau", "code": "hier-ihr-code",   "testmodus": false },
+  { "id": "test", "code": "hier-dein-code",  "testmodus": true }
+]
