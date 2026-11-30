@@ -424,6 +424,9 @@
 
     const doors = () => [...calendar.querySelectorAll(".door")];
     const todayDoor = () => doors().find((b) => b.classList.contains("is-today"));
+    // Türchen 1 hält der Wichtel IMMER zu, solange es freigeschaltet und noch zu ist
+    const firstDoor = () => doors().find((b) => b.dataset.day === "1" && !b.classList.contains("is-locked") && !b.classList.contains("is-open"));
+    const holdDoor = () => firstDoor() || todayDoor();
     const closedDoors = () => doors().filter((b) => !b.classList.contains("is-open"));
     const rand = (a) => a[Math.floor(Math.random() * a.length)];
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -471,9 +474,10 @@
       // nicht stören, solange ein Türchen aufgeht oder der Text offen ist
       if (busy || document.querySelector("dialog[open]")) return schedule(4000);
       const my = ++run;
+      if (firstDoor()) { lastAct = "halten"; return ACTIONS.halten(my); }
       const acts = ["sitzen", "schlafen", "haengen", "mistel", "lupe", "werfen", "klauen",
                     "kusshand", "klopfen", "tanzen", "streuen", "schlitten", "abseilen"];
-      if (todayDoor()) acts.push("halten");
+      if (holdDoor()) acts.push("halten");
       let act;
       do { act = rand(acts); } while (act === lastAct);
       lastAct = act;
@@ -561,10 +565,10 @@
       },
 
       halten() {
-        const t = todayDoor();
+        const t = holdDoor();
         state = { act: "halten", door: t, tries: 0 };
         show("halten", t);
-        schedule(30000); // gibt irgendwann von selbst auf
+        if (t !== firstDoor()) schedule(30000); // gibt irgendwann von selbst auf (bei Türchen 1 nie)
       },
 
       async werfen(my) {
@@ -712,7 +716,7 @@
       },
       // Test-Leiste: bestimmten Streich sofort starten
       play(act) {
-        if (act === "halten" && !todayDoor()) return showToast("Halten geht nur, wenn das heutige Türchen noch zu ist.");
+        if (act === "halten" && !holdDoor()) return showToast("Halten geht nur, wenn das heutige Türchen noch zu ist.");
         clearTimeout(timer);
         lastAct = act;
         ACTIONS[act](++run);
@@ -745,7 +749,7 @@
       // nach Öffnen/Schließen/Datumswechsel: passt der aktuelle Streich noch?
       update() {
         if (!state) return;
-        if (state.act === "halten" && !state.guard && state.door !== todayDoor()) schedule(600);
+        if (state.act === "halten" && !state.guard && state.door !== holdDoor()) schedule(600);
         else if (state.act !== "klauen" && state.door?.classList.contains("is-open")) schedule(400);
       }
     };
