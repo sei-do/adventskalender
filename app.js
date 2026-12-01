@@ -475,7 +475,7 @@
       if (busy || document.querySelector("dialog[open]")) return schedule(4000);
       const my = ++run;
       if (firstDoor()) { lastAct = "halten"; return ACTIONS.halten(my); }
-      const acts = ["sitzen", "schlafen", "haengen", "mistel", "lupe", "werfen", "klauen",
+      const acts = ["sitzen", "schlafen", "haengen", "mistel", "werfen", "klauen",
                     "kusshand", "klopfen", "tanzen", "streuen", "schlitten", "abseilen"];
       if (holdDoor()) acts.push("halten");
       let act;
